@@ -1,12 +1,12 @@
 {
   "methodology_version": "2.0-daily",
-  "generated_at": "2026-12-04T17:55:39.056Z",
-  "last_price_date": "2026-12-01",
-  "latest_price_usd_bbl": "98.28",
-  "pct_above_baseline": "69.45",
-  "anchor_iso": "2026-12-02T00:00:00-05:00",
-  "anchor_total_usd": "254071030444.50",
-  "rate_per_second_usd": "9589.81",
+  "generated_at": "2026-12-10T00:04:01.542Z",
+  "last_price_date": "2026-12-08",
+  "latest_price_usd_bbl": "101.36",
+  "pct_above_baseline": "74.76",
+  "anchor_iso": "2026-12-09T00:00:00-05:00",
+  "anchor_total_usd": "259883085279.17",
+  "rate_per_second_usd": "10323.09",
   "household_factor": "0.00000000545075500193309",
-  "last_updated_display": "December 1st, 2026"
+  "last_updated_display": "December 8th, 2026"
 }
