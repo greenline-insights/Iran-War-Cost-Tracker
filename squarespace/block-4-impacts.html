@@ -1,51 +1,41 @@
 <!--
-  Squarespace Code Block: economic impacts of the running tab.
-  Replaces the retired "Projected Losses through 2026" section (Dec 2026).
-  Paste this whole file into a Code Block on the tracker page (Edit page →
-  + → Code; leave "Display Source" off). It needs no script of its own: the
-  page's header injection (squarespace/header-injection.html) fills in and
-  ticks the values. The numbers inside the spans are only placeholders shown
-  until that script runs; it replaces them on page load.
+  Code Block 4 of the tracker page: economic impacts of the running tab.
+  Goes in the impacts section (formerly "Projected Losses through 2026"),
+  below its intro text. The header script (squarespace/header-injection.html)
+  fills in and ticks the values; the numbers here are placeholders.
 
   Every figure is the running tab times a fixed ratio from the US-AFFORD /
-  IMPLAN run, so it always stays in sync with the running tab:
+  IMPLAN run (July 2026), so it always stays in sync with the running tab:
     per household = running tab × household_factor   (ticks)
     GDP lost      = running tab × gdp_factor          (ticks; IMPLAN value added)
     jobs          = annual cost at the latest Brent price × jobs per dollar
                     (a rate, not a total: IMPLAN jobs are jobs supported by a
                     year of spending, so they cannot be summed over time)
-
-  Each element ID may appear only once on the page. If the page already has a
-  #gl-household-ticker somewhere else, remove one of the two.
-
-  Suggested section copy (a Text Block above this Code Block):
-
-    Impacts on Households and the Economy
-
-    Higher oil prices ripple through the economy. Using our US-AFFORD model,
-    we translate the running tab into costs for U.S. households, both directly
-    (through higher fuel prices) and indirectly (through broader inflation).
-    As households spend more on energy, they cut back on other goods and
-    services, which reduces GDP and employment across the broader economy.
 -->
 <div class="gl-ticker-outer" style="margin-bottom: 20px">
   <div class="gl-ticker-container">
-    <p class="gl-ticker-title">Per Household</p>
-    <p class="gl-ticker-subtitle">Increased costs per U.S. household since the war began</p>
-    <span id="gl-household-ticker">$1,417</span>
+    <div class="gl-ticker-title">Per Household</div>
+    <div class="gl-ticker-subtitle">
+      Increased costs per U.S. household since the war began
+    </div>
+    <div id="gl-household-ticker">$1,448</div>
   </div>
 </div>
 <div class="gl-ticker-outer" style="margin-bottom: 20px">
   <div class="gl-ticker-container">
-    <p class="gl-ticker-title">GDP</p>
-    <p class="gl-ticker-subtitle">U.S. GDP lost since the war began</p>
-    <span id="gl-gdp-ticker">$196,315,589,396</span>
+    <div class="gl-ticker-title">GDP</div>
+    <div class="gl-ticker-subtitle">
+      U.S. GDP lost since the war began
+    </div>
+    <div id="gl-gdp-ticker">$200,657,622,005</div>
   </div>
 </div>
 <div class="gl-ticker-outer">
   <div class="gl-ticker-container">
-    <p class="gl-ticker-title">Jobs</p>
-    <p class="gl-ticker-subtitle">U.S. jobs lost if today's oil prices hold for a year</p>
-    <span id="gl-jobs-pace">1.8 million</span>
+    <div class="gl-ticker-title">Jobs</div>
+    <div class="gl-ticker-subtitle">
+      U.S. jobs lost if today's oil prices hold for a year
+    </div>
+    <div id="gl-jobs-pace">1.8 million</div>
   </div>
 </div>
