@@ -16,6 +16,10 @@ expenditures of **$435,467 million**.
 **Damages formula:** implied annual incremental spending
 = `435,467M × (Brent / 58 − 1)`.
 
+The baseline stays fixed after 2026: days in 2027 are measured against the
+same 2026 pre-war forecast (decision, Dec 2026). Switching 2027 days to the
+February 2026 STEO's own 2027 forecast was considered and deferred.
+
 The running tab integrates this over calendar time starting **2026-02-27**:
 
 1. Fetch EIA **daily** Europe Brent spot (series `RBRTE`) from 2026-02-27
@@ -47,11 +51,44 @@ prints a v2-vs-v1 comparison (last v1 state: $122,300,359,077 anchored
 Each run recomputes the **entire series from scratch** — never incremental
 appends — so the pipeline self-heals from EIA data revisions and missed runs.
 
-The monthly "Projected Losses" section of the page (per-household / GDP /
-jobs / map) depends on IMPLAN model runs and remains **manual**; this pipeline
-does not touch it. `household_factor` in the JSON is an IMPLAN output stored
-as a constant in `build.js` — update it there only when the IMPLAN model is
-rerun.
+## Economic impacts (household, GDP, jobs)
+
+Until December 2026 the page had a separate "Projected Losses through 2026"
+section, driven by the EIA STEO full-year forecast and updated by hand. It was
+retired because, late in the year, the forecast ($184B, July STEO) and the
+running tab (observed prices, $265B by mid-December) described the same costs
+from different data and no longer agreed. The impacts are now derived from
+the running tab itself, so they always move with it.
+
+IMPLAN is linear, so every output of the US-AFFORD / IMPLAN run is a fixed
+ratio to that run's input. The ratios come from the July 2026 run
+(input: $184,383,400,000 of added annual petroleum spending; "National
+Summary" tab of the *Iran War Oil Cost Tracker* sheet) and live as constants
+in `build.js` (`HOUSEHOLD_FACTOR`, `IMPLAN_RUN`):
+
+| Figure | Formula | Basis |
+|---|---|---|
+| Cost per household to date | running tab × `household_factor` | $1,005.03 per household |
+| GDP lost to date | running tab × `gdp_factor` | IMPLAN **value added**, $139,283,154,219 |
+| Jobs lost at the current pace | annual cost at the latest Brent price × jobs per dollar | 1,018,937 jobs |
+
+GDP is value added, not total output ($236B in the same run), which counts
+intermediate sales more than once. The page's old "$239 billion decrease in
+GDP" was most likely an output figure labelled as GDP.
+
+Jobs are a rate, not a running total: IMPLAN employment is the jobs supported
+by a year of spending, so summing it along the running tab would produce
+job-years. The tracker reports the jobs lost if today's price persisted for a
+year, floored at zero below the $58 baseline like the tick rate.
+
+Change these constants only when the IMPLAN model is rerun, and update the
+expected values in `test/model.test.js` from the new run at the same time.
+`node --test` (run by the workflow before every build) checks that the
+constants reproduce that run exactly.
+
+The state map (Datawrapper) is not automated yet. Because every state's figure
+scales by the same ratio, the map's relative colors stay correct however the
+total moves; only values it shows in hover text go stale.
 
 ## tracker.json contract
 
@@ -66,9 +103,14 @@ rerun.
   "anchor_total_usd": "128450218400.00",
   "rate_per_second_usd": "5096.24",
   "household_factor": "0.00000000545075500193309",
-  "last_updated_display": "August 5th, 2026"
+  "last_updated_display": "August 5th, 2026",
+  "gdp_factor": "0.755399641285",
+  "jobs_at_current_pace": "1799045"
 }
 ```
+
+`gdp_factor` and `jobs_at_current_pace` were added in December 2026; clients
+treat them as optional, so older cached payloads still render.
 
 All numerics are **decimal strings** — the client parses them into BigInt
 micros (`parseDecimalToMicros`); float JSON would break it. Key order and
@@ -118,6 +160,8 @@ docs/history.json                # build output: daily series for the dashboard
 docs/dashboard.html              # interactive dashboard (pilot), served by Pages
 squarespace-header-injection.html# canonical copy of the page's header injection
 squarespace-dashboard-embed.html # Code Block snippet that iframes the dashboard
+squarespace-impacts-block.html   # Code Block: household / GDP / jobs cards
+test/model.test.js               # node --test: IMPLAN ratios reproduce the July run
 ```
 
 ## Client (Squarespace header injection)
@@ -130,7 +174,9 @@ load it paints instantly from the last good response cached in
 timeout, and re-renders when fresh data arrives; a failed fetch leaves the
 last known numbers ticking. The page's text block must contain
 `<span id="gl-last-updated">…</span>` — the script writes
-`last_updated_display` into it.
+`last_updated_display` into it. It also fills in the impact cards from
+`squarespace-impacts-block.html` (`#gl-household-ticker`, `#gl-gdp-ticker`,
+`#gl-jobs-pace`) when they are on the page.
 
 ## Dashboard (pilot)
 
@@ -166,7 +212,7 @@ triggers the workflow, which redeploys Pages.
    (Actions tab → Run workflow) and read its log — it prints the v2-vs-v1
    comparison for sign-off before cutover.
 
-Local run: `EIA_API_KEY=yourkey node build.js`
+Local run: `EIA_API_KEY=yourkey node build.js`. Tests (no key needed): `node --test`.
 
 ## Ops notes
 
