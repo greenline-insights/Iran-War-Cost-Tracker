@@ -16,7 +16,7 @@
 
   Economic impacts (US-AFFORD / IMPLAN), all optional — each fills in only if
   its element is on the page (see squarespace/block-4-impacts.html):
-    #gl-household-ticker  cost per U.S. household to date (ticks)
+    #gl-household-ticker  cost per U.S. household to date (ticks, in cents)
     #gl-gdp-ticker        GDP lost to date, IMPLAN value added (ticks)
     #gl-jobs-ticker       jobs lost to date, IMPLAN employment (ticks)
   The impact cards use the smaller .gl-impact-card variant, styled for the
@@ -228,6 +228,15 @@ document.addEventListener("DOMContentLoaded", function () {
     maximumFractionDigits: 0
   });
 
+  // Per household moves about $1 every few hours, so it shows cents
+  // (one cent every few minutes) to read as live.
+  const centsFormatter = new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+
   const countFormatter = new Intl.NumberFormat('en-US', {
     maximumFractionDigits: 0
   });
@@ -266,6 +275,11 @@ document.addEventListener("DOMContentLoaded", function () {
     return formatter.format(rounded);
   }
 
+  function microsToFormattedCents(micros) {
+    const cents = Number((micros + 5000n) / 10000n);
+    return centsFormatter.format(cents / 100);
+  }
+
   function computeHouseholdMicros(totalMicros) {
     return (totalMicros * householdFactorNumerator) / householdFactorDenominator;
   }
@@ -274,7 +288,7 @@ document.addEventListener("DOMContentLoaded", function () {
   function renderImpacts(totalMicros) {
     if (householdTickerEl) {
       householdTickerEl.textContent =
-        microsToFormattedCurrency(computeHouseholdMicros(totalMicros));
+        microsToFormattedCents(computeHouseholdMicros(totalMicros));
     }
     if (gdpTickerEl && gdpFactorNumerator !== null) {
       gdpTickerEl.textContent = microsToFormattedCurrency(
