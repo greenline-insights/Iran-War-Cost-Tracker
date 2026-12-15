@@ -70,16 +70,16 @@ in `build.js` (`HOUSEHOLD_FACTOR`, `IMPLAN_RUN`):
 |---|---|---|
 | Cost per household to date | running tab × `household_factor` | $1,005.03 per household |
 | GDP lost to date | running tab × `gdp_factor` | IMPLAN **value added**, $139,283,154,219 |
-| Jobs lost at the current pace | annual cost at the latest Brent price × jobs per dollar | 1,018,937 jobs |
+| Jobs lost to date | running tab × `jobs_factor` | IMPLAN employment, 1,018,937 jobs |
 
 GDP is value added, not total output ($236B in the same run), which counts
 intermediate sales more than once. The page's old "$239 billion decrease in
 GDP" was most likely an output figure labelled as GDP.
 
-Jobs are a rate, not a running total: IMPLAN employment is the jobs supported
-by a year of spending, so summing it along the running tab would produce
-job-years. The tracker reports the jobs lost if today's price persisted for a
-year, floored at zero below the $58 baseline like the tick rate.
+All three tick on the page with the running tab. IMPLAN employment counts
+jobs supported for one year, so the jobs figure is strictly job-years lost to
+the spending to date; the page labels it "jobs lost" and the methodology text
+explains the measure.
 
 Change these constants only when the IMPLAN model is rerun, and update the
 expected values in `test/model.test.js` from the new run at the same time.
@@ -105,11 +105,11 @@ total moves; only values it shows in hover text go stale.
   "household_factor": "0.00000000545075500193309",
   "last_updated_display": "August 5th, 2026",
   "gdp_factor": "0.755399641285",
-  "jobs_at_current_pace": "1799045"
+  "jobs_factor": "0.000005526186196805"
 }
 ```
 
-`gdp_factor` and `jobs_at_current_pace` were added in December 2026; clients
+`gdp_factor` and `jobs_factor` were added in December 2026; clients
 treat them as optional, so older cached payloads still render.
 
 All numerics are **decimal strings** — the client parses them into BigInt
@@ -177,7 +177,7 @@ last known numbers ticking. The page's text block must contain
 `<span id="gl-last-updated">…</span>` — the script writes
 `last_updated_display` into it. It also fills in the impact cards from
 `squarespace/block-4-impacts.html` (`#gl-household-ticker`, `#gl-gdp-ticker`,
-`#gl-jobs-pace`) when they are on the page.
+`#gl-jobs-ticker`) when they are on the page.
 
 ## Dashboard (pilot)
 

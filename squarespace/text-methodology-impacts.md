@@ -6,7 +6,7 @@ Impacts on Households and the Economy
 
 Using Greenline Insights’ US-AFFORD model, this analysis translates the running tab into household costs, GDP losses, and job losses resulting from the energy supply disruption.
 
-The running tab, described above, is the input to US-AFFORD. The model is linear, so each impact is a fixed ratio to the running tab: household costs and GDP losses grow continuously with it and are always consistent with it.
+The running tab, described above, is the input to US-AFFORD. The model is linear, so each impact is a fixed ratio to the running tab: household costs, GDP losses, and job losses grow continuously with it and are always consistent with it.
 
 US-AFFORD translates economy-wide economic events into macroeconomic impacts and household-level financial impacts across states and income groups. The model allocates impacts in several stages:
 
@@ -20,7 +20,7 @@ Business pass-through: Increased costs to firms are passed forward to consumers 
 
 Household aggregation: All direct and indirect impacts are combined to estimate total household cost burdens by state and income level.
 
-GDP losses are measured as value added. Job losses are shown as an annual rate rather than a running total: employment impacts reflect jobs supported by a full year of spending, so the tracker reports the jobs that would be lost if oil prices remained at their latest observed level for a year.
+GDP losses are measured as value added. Job losses follow IMPLAN's employment measure, in which one job is one year of employment; the jobs figure therefore counts years of employment lost to the increased spending to date.
 
 Underlying data powering the AFFORD model is primarily derived from IMPLAN, reflecting 2024 economic structure and consumption patterns. Consumption behavior is assumed to remain consistent with baseline projections. The model does not account for demand responses, substitution, or efficiency improvements. All price impacts on governments and industries are assumed to fully pass through to end consumers, with the AFFORD model distinguishing between domestic and foreign consumers.
 

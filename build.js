@@ -56,9 +56,12 @@ const IMPLAN_RUN = {
   value_added_usd: 139283154219,
   jobs: 1018937,
 };
-// GDP lost per dollar of the running tab. Passed to the client as a decimal
-// string (it multiplies the ticking total by it, like household_factor).
+// GDP lost and jobs lost per dollar of the running tab. Passed to the client
+// as decimal strings; it multiplies the ticking total by them, like
+// household_factor. Jobs are IMPLAN employment (jobs supported for a year),
+// so the jobs ticker is the job-years lost to the spending to date.
 const GDP_FACTOR = (IMPLAN_RUN.value_added_usd / IMPLAN_RUN.input_usd).toFixed(12);
+const JOBS_FACTOR = (IMPLAN_RUN.jobs / IMPLAN_RUN.input_usd).toFixed(18);
 
 // Last figures published under methodology v1 (weekly basis), kept only so
 // each run can print an old-vs-new comparison for sanity checking.
@@ -194,18 +197,6 @@ function ratePerSecondUsd(price) {
   return FLOOR_NEGATIVE_DAMAGES ? Math.max(0, raw) : raw;
 }
 
-// Jobs are an annual rate in IMPLAN (jobs supported by a year of spending),
-// so they cannot be summed along the running tab. The tracker reports the
-// current pace instead: jobs lost if a full year of spending ran at the
-// latest Brent price. Floored like the tick rate.
-function annualIncrementalSpendUsd(price) {
-  return ratePerSecondUsd(price) * SECONDS_PER_YEAR;
-}
-
-function jobsForAnnualSpend(annualUsd) {
-  return Math.round((annualUsd * IMPLAN_RUN.jobs) / IMPLAN_RUN.input_usd);
-}
-
 // ---------------------------------------------------------------------------
 // Eastern-time anchor (replaces the client's hand-rolled DST logic)
 // ---------------------------------------------------------------------------
@@ -283,7 +274,7 @@ function buildTracker(observations, generatedAt) {
       household_factor: HOUSEHOLD_FACTOR,
       last_updated_display: displayDate(lastObs.date),
       gdp_factor: GDP_FACTOR,
-      jobs_at_current_pace: String(jobsForAnnualSpend(annualIncrementalSpendUsd(latest))),
+      jobs_factor: JOBS_FACTOR,
     },
     days,
   };
@@ -375,7 +366,7 @@ function printSummary(tracker, days, observations) {
   const total = Number(tracker.anchor_total_usd);
   console.log(`  per household to date:   $${(total * Number(tracker.household_factor)).toFixed(2)}`);
   console.log(`  GDP lost to date:        $${Math.round(total * Number(tracker.gdp_factor)).toLocaleString('en-US')}`);
-  console.log(`  jobs at current pace:    ${Number(tracker.jobs_at_current_pace).toLocaleString('en-US')}`);
+  console.log(`  jobs lost to date:       ${Math.round(total * Number(tracker.jobs_factor)).toLocaleString('en-US')}`);
   console.log('--- vs. last published v1 (weekly) figures ---------------------------');
   console.log(`  v1 running total:        $${V1_REFERENCE.total_usd.toLocaleString('en-US')} (anchored ${V1_REFERENCE.anchor_date})`);
   console.log(`  v1 tick rate:            $${V1_REFERENCE.rate_per_second}/sec at Brent $${V1_REFERENCE.brent} (${V1_REFERENCE.pct_above_baseline}% above baseline)`);
@@ -441,13 +432,12 @@ module.exports = {
   HOUSEHOLD_FACTOR,
   IMPLAN_RUN,
   GDP_FACTOR,
+  JOBS_FACTOR,
   fetchAllRows,
   parseObservations,
   forwardFill,
   dailyDamageUsd,
   ratePerSecondUsd,
-  annualIncrementalSpendUsd,
-  jobsForAnnualSpend,
   easternMidnightIso,
   ordinal,
   displayDate,

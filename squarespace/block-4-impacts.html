@@ -8,12 +8,11 @@
   IMPLAN run (July 2026), so it always stays in sync with the running tab:
     per household = running tab × household_factor   (ticks)
     GDP lost      = running tab × gdp_factor          (ticks; IMPLAN value added)
-    jobs          = annual cost at the latest Brent price × jobs per dollar
-                    (a rate, not a total: IMPLAN jobs are jobs supported by a
-                    year of spending, so they cannot be summed over time)
+    jobs lost     = running tab × jobs_factor         (ticks; IMPLAN employment)
+  The cards use the smaller .gl-impact-card style defined in the header.
 -->
-<div class="gl-ticker-outer" style="margin-bottom: 20px">
-  <div class="gl-ticker-container">
+<div class="gl-ticker-outer" style="margin-bottom: 14px">
+  <div class="gl-ticker-container gl-impact-card">
     <div class="gl-ticker-title">Per Household</div>
     <div class="gl-ticker-subtitle">
       Increased costs per U.S. household since the war began
@@ -21,8 +20,8 @@
     <div id="gl-household-ticker">$1,448</div>
   </div>
 </div>
-<div class="gl-ticker-outer" style="margin-bottom: 20px">
-  <div class="gl-ticker-container">
+<div class="gl-ticker-outer" style="margin-bottom: 14px">
+  <div class="gl-ticker-container gl-impact-card">
     <div class="gl-ticker-title">GDP</div>
     <div class="gl-ticker-subtitle">
       U.S. GDP lost since the war began
@@ -31,11 +30,11 @@
   </div>
 </div>
 <div class="gl-ticker-outer">
-  <div class="gl-ticker-container">
+  <div class="gl-ticker-container gl-impact-card">
     <div class="gl-ticker-title">Jobs</div>
     <div class="gl-ticker-subtitle">
-      U.S. jobs lost if today's oil prices hold for a year
+      U.S. jobs lost since the war began
     </div>
-    <div id="gl-jobs-pace">1.8 million</div>
+    <div id="gl-jobs-ticker">1,468,000</div>
   </div>
 </div>
