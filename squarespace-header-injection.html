@@ -13,6 +13,13 @@
   The "Last Updated" date is driven by the JSON too — the page's text block
   must contain: <span id="gl-last-updated">July 17th, 2026</span>
   (keep a real date inside the span as the pre-JS placeholder).
+
+  Economic impacts (US-AFFORD / IMPLAN), all optional — each fills in only if
+  its element is on the page (see squarespace-impacts-block.html):
+    #gl-household-ticker  cost per U.S. household to date (ticks)
+    #gl-gdp-ticker        GDP lost to date, IMPLAN value added (ticks)
+    #gl-jobs-pace         jobs lost at the current pace (annual rate at the
+                          latest Brent price; changes when the data does)
 -->
 <style>
   .gl-ticker-outer {
@@ -63,6 +70,8 @@
 
   #gl-ticker,
   #gl-household-ticker,
+  #gl-gdp-ticker,
+  #gl-jobs-pace,
   #gl-oil-price-increase,
   .gl-ticker-value {
     display: block;
@@ -94,6 +103,8 @@
 
     #gl-ticker,
     #gl-household-ticker,
+    #gl-gdp-ticker,
+    #gl-jobs-pace,
     #gl-oil-price-increase,
     .gl-ticker-value {
       font-size: clamp(1.45rem, 6.5vw, 2.25rem);
@@ -109,6 +120,8 @@
 
     #gl-ticker,
     #gl-household-ticker,
+    #gl-gdp-ticker,
+    #gl-jobs-pace,
     #gl-oil-price-increase,
     .gl-ticker-value {
       font-size: clamp(1.35rem, 6vw, 2rem);
@@ -145,20 +158,23 @@ document.addEventListener("DOMContentLoaded", function () {
   const CACHE_KEY = 'gl-tracker-cache-v2';
 
   // Fallback: used only when both the fetch and the localStorage cache are
-  // unavailable. These are the last v1-published values; anchor_iso is the
-  // exact instant the old parseAnchorDate produced (00:01 ET on the anchor
-  // date). Refresh these occasionally when touching this file.
+  // unavailable. Copied from tracker.json (data through 2026-12-08).
+  // Refresh these occasionally when touching this file.
   const FALLBACK_DATA = {
-    anchor_total_usd: '122300359076.9',
-    rate_per_second_usd: '5951.6',
-    anchor_iso: '2026-07-17T00:01:00-04:00',
-    pct_above_baseline: '43',
+    anchor_total_usd: '259883085279.17',
+    rate_per_second_usd: '10323.09',
+    anchor_iso: '2026-12-09T00:00:00-05:00',
+    pct_above_baseline: '74.76',
     household_factor: '0.00000000545075500193309',
-    last_updated_display: 'July 17th, 2026'
+    last_updated_display: 'December 8th, 2026',
+    gdp_factor: '0.755399641285',
+    jobs_at_current_pace: '1799045'
   };
 
   const tickerEl = document.getElementById('gl-ticker');
   const householdTickerEl = document.getElementById('gl-household-ticker');
+  const gdpTickerEl = document.getElementById('gl-gdp-ticker');
+  const jobsPaceEl = document.getElementById('gl-jobs-pace');
   const oilPriceIncreaseEl = document.getElementById('gl-oil-price-increase');
   const lastUpdatedEl = document.getElementById('gl-last-updated');
 
@@ -178,6 +194,8 @@ document.addEventListener("DOMContentLoaded", function () {
   let anchorMs;
   let householdFactorNumerator;
   let householdFactorDenominator;
+  let gdpFactorNumerator = null;
+  let gdpFactorDenominator = null;
   let displayMicros = null;
   let renderStarted = false;
 
@@ -207,6 +225,28 @@ document.addEventListener("DOMContentLoaded", function () {
     return (totalMicros * householdFactorNumerator) / householdFactorDenominator;
   }
 
+  // Household, GDP: the ticking total times a fixed IMPLAN ratio.
+  function renderImpacts(totalMicros) {
+    if (householdTickerEl) {
+      householdTickerEl.textContent =
+        microsToFormattedCurrency(computeHouseholdMicros(totalMicros));
+    }
+    if (gdpTickerEl && gdpFactorNumerator !== null) {
+      gdpTickerEl.textContent = microsToFormattedCurrency(
+        (totalMicros * gdpFactorNumerator) / gdpFactorDenominator);
+    }
+  }
+
+  // 1799045 -> "1.8 million"; below a million, nearest thousand.
+  function formatJobs(valueStr) {
+    const n = Number(valueStr);
+    if (!Number.isFinite(n)) return null;
+    if (n >= 1e6) {
+      return (n / 1e6).toLocaleString('en-US', { maximumFractionDigits: 1 }) + ' million';
+    }
+    return (Math.round(n / 1000) * 1000).toLocaleString('en-US');
+  }
+
   function computeValue(now) {
     const elapsed = Math.max(0, now - anchorMs);
     return baseMicros + (rateMicrosPerSecond * BigInt(elapsed)) / 1000n;
@@ -232,6 +272,8 @@ document.addEventListener("DOMContentLoaded", function () {
   function fitAllValues() {
     fitValue(tickerEl);
     fitValue(householdTickerEl);
+    fitValue(gdpTickerEl);
+    fitValue(jobsPaceEl);
     fitValue(oilPriceIncreaseEl);
   }
 
@@ -249,11 +291,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     tickerEl.textContent = microsToFormattedCurrency(displayMicros);
-
-    if (householdTickerEl) {
-      householdTickerEl.textContent =
-        microsToFormattedCurrency(computeHouseholdMicros(displayMicros));
-    }
+    renderImpacts(displayMicros);
 
     fitAllValues();
 
@@ -280,6 +318,19 @@ document.addEventListener("DOMContentLoaded", function () {
     householdFactorNumerator = factor.numerator;
     householdFactorDenominator = factor.denominator;
 
+    // Optional fields (added Dec 2026): a cached payload from before then
+    // lacks them, so keep whatever is showing until fresh data arrives.
+    if (typeof data.gdp_factor === 'string' && data.gdp_factor.length > 0) {
+      const gdp = parseDecimalToFraction(data.gdp_factor);
+      gdpFactorNumerator = gdp.numerator;
+      gdpFactorDenominator = gdp.denominator;
+    }
+
+    if (jobsPaceEl && typeof data.jobs_at_current_pace === 'string') {
+      const jobs = formatJobs(data.jobs_at_current_pace);
+      if (jobs) jobsPaceEl.textContent = jobs;
+    }
+
     if (oilPriceIncreaseEl) {
       oilPriceIncreaseEl.textContent =
         Number(data.pct_above_baseline).toLocaleString('en-US', {
@@ -297,11 +348,7 @@ document.addEventListener("DOMContentLoaded", function () {
     displayMicros = computeValue(Date.now());
 
     tickerEl.textContent = microsToFormattedCurrency(displayMicros);
-
-    if (householdTickerEl) {
-      householdTickerEl.textContent =
-        microsToFormattedCurrency(computeHouseholdMicros(displayMicros));
-    }
+    renderImpacts(displayMicros);
 
     fitAllValues();
 

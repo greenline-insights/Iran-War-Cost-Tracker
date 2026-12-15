@@ -29,6 +29,12 @@ jobs:
         with:
           node-version: '20'
 
+      # Model checks (no network): the IMPLAN ratios must reproduce the
+      # July 2026 run. A failure here stops the run before anything is written.
+      - name: Test model constants
+        if: github.event_name != 'push'
+        run: node --test
+
       - name: Rebuild tracker.json and history.json
         if: github.event_name != 'push'
         run: node build.js

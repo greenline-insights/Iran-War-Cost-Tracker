@@ -41,6 +41,25 @@ const FLOOR_NEGATIVE_DAMAGES = true;
 // (545075500193309 / 10^23, the same pair the v1 script hardcoded).
 const HOUSEHOLD_FACTOR = '0.00000000545075500193309';
 
+// GDP and jobs impacts, from the same IMPLAN run (US-AFFORD, July 2026).
+// IMPLAN is linear, so every output is a fixed ratio to the scenario input.
+// That run's input was a $184,383,400,000 increase in annual U.S. petroleum
+// spending (July 2026 STEO vs the February baseline); its outputs, from the
+// "National Summary" tab of the Iran War Oil Cost Tracker sheet:
+//   value added (GDP)  $139,283,154,219
+//   employment         1,018,937 jobs
+// Update these ONLY when the IMPLAN model is rerun, together with
+// HOUSEHOLD_FACTOR. (Total output, $236B in that run, is not GDP: it counts
+// intermediate sales more than once.)
+const IMPLAN_RUN = {
+  input_usd: 184383400000,
+  value_added_usd: 139283154219,
+  jobs: 1018937,
+};
+// GDP lost per dollar of the running tab. Passed to the client as a decimal
+// string (it multiplies the ticking total by it, like household_factor).
+const GDP_FACTOR = (IMPLAN_RUN.value_added_usd / IMPLAN_RUN.input_usd).toFixed(12);
+
 // Last figures published under methodology v1 (weekly basis), kept only so
 // each run can print an old-vs-new comparison for sanity checking.
 const V1_REFERENCE = {
@@ -175,6 +194,18 @@ function ratePerSecondUsd(price) {
   return FLOOR_NEGATIVE_DAMAGES ? Math.max(0, raw) : raw;
 }
 
+// Jobs are an annual rate in IMPLAN (jobs supported by a year of spending),
+// so they cannot be summed along the running tab. The tracker reports the
+// current pace instead: jobs lost if a full year of spending ran at the
+// latest Brent price. Floored like the tick rate.
+function annualIncrementalSpendUsd(price) {
+  return ratePerSecondUsd(price) * SECONDS_PER_YEAR;
+}
+
+function jobsForAnnualSpend(annualUsd) {
+  return Math.round((annualUsd * IMPLAN_RUN.jobs) / IMPLAN_RUN.input_usd);
+}
+
 // ---------------------------------------------------------------------------
 // Eastern-time anchor (replaces the client's hand-rolled DST logic)
 // ---------------------------------------------------------------------------
@@ -251,6 +282,8 @@ function buildTracker(observations, generatedAt) {
       rate_per_second_usd: ratePerSecondUsd(latest).toFixed(2),
       household_factor: HOUSEHOLD_FACTOR,
       last_updated_display: displayDate(lastObs.date),
+      gdp_factor: GDP_FACTOR,
+      jobs_at_current_pace: String(jobsForAnnualSpend(annualIncrementalSpendUsd(latest))),
     },
     days,
   };
@@ -339,6 +372,10 @@ function printSummary(tracker, days, observations) {
   console.log(`  running total:           $${Number(tracker.anchor_total_usd).toLocaleString('en-US')}`);
   console.log(`  tick rate:               $${tracker.rate_per_second_usd}/sec`);
   console.log(`  anchor:                  ${tracker.anchor_iso}`);
+  const total = Number(tracker.anchor_total_usd);
+  console.log(`  per household to date:   $${(total * Number(tracker.household_factor)).toFixed(2)}`);
+  console.log(`  GDP lost to date:        $${Math.round(total * Number(tracker.gdp_factor)).toLocaleString('en-US')}`);
+  console.log(`  jobs at current pace:    ${Number(tracker.jobs_at_current_pace).toLocaleString('en-US')}`);
   console.log('--- vs. last published v1 (weekly) figures ---------------------------');
   console.log(`  v1 running total:        $${V1_REFERENCE.total_usd.toLocaleString('en-US')} (anchored ${V1_REFERENCE.anchor_date})`);
   console.log(`  v1 tick rate:            $${V1_REFERENCE.rate_per_second}/sec at Brent $${V1_REFERENCE.brent} (${V1_REFERENCE.pct_above_baseline}% above baseline)`);
@@ -402,11 +439,15 @@ module.exports = {
   WAR_START_DATE,
   FLOOR_NEGATIVE_DAMAGES,
   HOUSEHOLD_FACTOR,
+  IMPLAN_RUN,
+  GDP_FACTOR,
   fetchAllRows,
   parseObservations,
   forwardFill,
   dailyDamageUsd,
   ratePerSecondUsd,
+  annualIncrementalSpendUsd,
+  jobsForAnnualSpend,
   easternMidnightIso,
   ordinal,
   displayDate,
