@@ -1,0 +1,40 @@
+<!--
+  Code Block 4 of the tracker page: economic impacts of the running tab.
+  Goes in the impacts section (formerly "Projected Losses through 2026"),
+  below its intro text. The header script (squarespace/header-injection.html)
+  fills in and ticks the values; the numbers here are placeholders.
+
+  Every figure is the running tab times a fixed ratio from the US-AFFORD /
+  IMPLAN run (July 2026), so it always stays in sync with the running tab:
+    per household = running tab × household_factor   (ticks)
+    GDP lost      = running tab × gdp_factor          (ticks; IMPLAN value added)
+    jobs lost     = running tab × jobs_factor         (ticks; IMPLAN employment)
+  The cards use the smaller .gl-impact-card style defined in the header.
+-->
+<div class="gl-ticker-outer" style="margin-bottom: 14px">
+  <div class="gl-ticker-container gl-impact-card">
+    <div class="gl-ticker-title">Per Household</div>
+    <div class="gl-ticker-subtitle">
+      Increased costs per U.S. household since the war began
+    </div>
+    <div id="gl-household-ticker">$1,448</div>
+  </div>
+</div>
+<div class="gl-ticker-outer" style="margin-bottom: 14px">
+  <div class="gl-ticker-container gl-impact-card">
+    <div class="gl-ticker-title">GDP</div>
+    <div class="gl-ticker-subtitle">
+      U.S. GDP lost since the war began
+    </div>
+    <div id="gl-gdp-ticker">$200,657,622,005</div>
+  </div>
+</div>
+<div class="gl-ticker-outer">
+  <div class="gl-ticker-container gl-impact-card">
+    <div class="gl-ticker-title">Jobs</div>
+    <div class="gl-ticker-subtitle">
+      U.S. jobs lost since the war began
+    </div>
+    <div id="gl-jobs-ticker">1,468,000</div>
+  </div>
+</div>

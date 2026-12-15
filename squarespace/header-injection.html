@@ -15,11 +15,12 @@
   (keep a real date inside the span as the pre-JS placeholder).
 
   Economic impacts (US-AFFORD / IMPLAN), all optional — each fills in only if
-  its element is on the page (see squarespace-impacts-block.html):
+  its element is on the page (see squarespace/block-4-impacts.html):
     #gl-household-ticker  cost per U.S. household to date (ticks)
     #gl-gdp-ticker        GDP lost to date, IMPLAN value added (ticks)
-    #gl-jobs-pace         jobs lost at the current pace (annual rate at the
-                          latest Brent price; changes when the data does)
+    #gl-jobs-ticker       jobs lost to date, IMPLAN employment (ticks)
+  The impact cards use the smaller .gl-impact-card variant, styled for the
+  page's dark green section.
 -->
 <style>
   .gl-ticker-outer {
@@ -71,7 +72,7 @@
   #gl-ticker,
   #gl-household-ticker,
   #gl-gdp-ticker,
-  #gl-jobs-pace,
+  #gl-jobs-ticker,
   #gl-oil-price-increase,
   .gl-ticker-value {
     display: block;
@@ -104,7 +105,7 @@
     #gl-ticker,
     #gl-household-ticker,
     #gl-gdp-ticker,
-    #gl-jobs-pace,
+    #gl-jobs-ticker,
     #gl-oil-price-increase,
     .gl-ticker-value {
       font-size: clamp(1.45rem, 6.5vw, 2.25rem);
@@ -121,10 +122,48 @@
     #gl-ticker,
     #gl-household-ticker,
     #gl-gdp-ticker,
-    #gl-jobs-pace,
+    #gl-jobs-ticker,
     #gl-oil-price-increase,
     .gl-ticker-value {
       font-size: clamp(1.35rem, 6vw, 2rem);
+    }
+  }
+
+  /* Impact cards (block 4): a smaller, lighter tier than the two headline
+     cards, on the dark green impacts section. Declared after the base rules
+     so they win at equal specificity. */
+  .gl-ticker-container.gl-impact-card {
+    max-width: 600px;
+    padding: clamp(16px, 2.4vw, 22px) clamp(20px, 3.4vw, 34px);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-left: 4px solid #e8a94d;
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  }
+
+  .gl-impact-card .gl-ticker-title {
+    font-size: clamp(1.05rem, 2vw, 1.4rem);
+    margin-bottom: 4px;
+  }
+
+  .gl-impact-card .gl-ticker-subtitle {
+    font-size: clamp(0.85rem, 1.5vw, 1.05rem);
+    margin-bottom: 12px;
+    opacity: 0.9;
+  }
+
+  .gl-impact-card #gl-household-ticker,
+  .gl-impact-card #gl-gdp-ticker,
+  .gl-impact-card #gl-jobs-ticker {
+    font-size: clamp(1.35rem, 3.6vw, 2.3rem);
+  }
+
+  @media screen and (max-width: 760px) {
+    .gl-impact-card #gl-household-ticker,
+    .gl-impact-card #gl-gdp-ticker,
+    .gl-impact-card #gl-jobs-ticker {
+      font-size: clamp(1.25rem, 5.4vw, 1.8rem);
     }
   }
 
@@ -168,13 +207,13 @@ document.addEventListener("DOMContentLoaded", function () {
     household_factor: '0.00000000545075500193309',
     last_updated_display: 'December 8th, 2026',
     gdp_factor: '0.755399641285',
-    jobs_at_current_pace: '1799045'
+    jobs_factor: '0.000005526186196805'
   };
 
   const tickerEl = document.getElementById('gl-ticker');
   const householdTickerEl = document.getElementById('gl-household-ticker');
   const gdpTickerEl = document.getElementById('gl-gdp-ticker');
-  const jobsPaceEl = document.getElementById('gl-jobs-pace');
+  const jobsTickerEl = document.getElementById('gl-jobs-ticker');
   const oilPriceIncreaseEl = document.getElementById('gl-oil-price-increase');
   const lastUpdatedEl = document.getElementById('gl-last-updated');
 
@@ -189,6 +228,10 @@ document.addEventListener("DOMContentLoaded", function () {
     maximumFractionDigits: 0
   });
 
+  const countFormatter = new Intl.NumberFormat('en-US', {
+    maximumFractionDigits: 0
+  });
+
   let baseMicros;
   let rateMicrosPerSecond;
   let anchorMs;
@@ -196,6 +239,8 @@ document.addEventListener("DOMContentLoaded", function () {
   let householdFactorDenominator;
   let gdpFactorNumerator = null;
   let gdpFactorDenominator = null;
+  let jobsFactorNumerator = null;
+  let jobsFactorDenominator = null;
   let displayMicros = null;
   let renderStarted = false;
 
@@ -225,7 +270,7 @@ document.addEventListener("DOMContentLoaded", function () {
     return (totalMicros * householdFactorNumerator) / householdFactorDenominator;
   }
 
-  // Household, GDP: the ticking total times a fixed IMPLAN ratio.
+  // Household, GDP, jobs: the ticking total times a fixed IMPLAN ratio.
   function renderImpacts(totalMicros) {
     if (householdTickerEl) {
       householdTickerEl.textContent =
@@ -235,16 +280,12 @@ document.addEventListener("DOMContentLoaded", function () {
       gdpTickerEl.textContent = microsToFormattedCurrency(
         (totalMicros * gdpFactorNumerator) / gdpFactorDenominator);
     }
-  }
-
-  // 1799045 -> "1.8 million"; below a million, nearest thousand.
-  function formatJobs(valueStr) {
-    const n = Number(valueStr);
-    if (!Number.isFinite(n)) return null;
-    if (n >= 1e6) {
-      return (n / 1e6).toLocaleString('en-US', { maximumFractionDigits: 1 }) + ' million';
+    if (jobsTickerEl && jobsFactorNumerator !== null) {
+      // jobs in millionths, rounded to a whole job
+      const jobsMicros = (totalMicros * jobsFactorNumerator) / jobsFactorDenominator;
+      jobsTickerEl.textContent =
+        countFormatter.format(Number((jobsMicros + 500000n) / MICROS_PER_DOLLAR));
     }
-    return (Math.round(n / 1000) * 1000).toLocaleString('en-US');
   }
 
   function computeValue(now) {
@@ -273,7 +314,7 @@ document.addEventListener("DOMContentLoaded", function () {
     fitValue(tickerEl);
     fitValue(householdTickerEl);
     fitValue(gdpTickerEl);
-    fitValue(jobsPaceEl);
+    fitValue(jobsTickerEl);
     fitValue(oilPriceIncreaseEl);
   }
 
@@ -326,9 +367,10 @@ document.addEventListener("DOMContentLoaded", function () {
       gdpFactorDenominator = gdp.denominator;
     }
 
-    if (jobsPaceEl && typeof data.jobs_at_current_pace === 'string') {
-      const jobs = formatJobs(data.jobs_at_current_pace);
-      if (jobs) jobsPaceEl.textContent = jobs;
+    if (typeof data.jobs_factor === 'string' && data.jobs_factor.length > 0) {
+      const jobs = parseDecimalToFraction(data.jobs_factor);
+      jobsFactorNumerator = jobs.numerator;
+      jobsFactorDenominator = jobs.denominator;
     }
 
     if (oilPriceIncreaseEl) {
