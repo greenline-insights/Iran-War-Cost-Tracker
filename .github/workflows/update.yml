@@ -22,12 +22,12 @@ jobs:
     outputs:
       changed: ${{ steps.commit.outputs.changed }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: github.event_name != 'push'
         with:
-          node-version: '20'
+          node-version: '24'
 
       # Model checks (no network): the IMPLAN ratios must reproduce the
       # July 2026 run. A failure here stops the run before anything is written.
@@ -79,7 +79,7 @@ jobs:
       group: github-pages
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           # the update job may have just pushed a new commit — deploy that,
           # not the commit that triggered this run
