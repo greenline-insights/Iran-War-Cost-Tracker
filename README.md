@@ -158,15 +158,16 @@ build.js                         # Node 20+ script (CI runs Node 24), native fet
 docs/tracker.json                # build output: live ticker inputs
 docs/history.json                # build output: daily series for the dashboard
 docs/dashboard.html              # interactive dashboard (pilot), served by Pages
-squarespace-header-injection.html# canonical copy of the page's header injection
-squarespace-dashboard-embed.html # Code Block snippet that iframes the dashboard
-squarespace-impacts-block.html   # Code Block: household / GDP / jobs cards
+squarespace/                     # everything pasted into Squarespace (see squarespace/README.md)
+  header-injection.html          #   page header code injection: styles + ticker script
+  block-1..4-*.html              #   the page's Code Blocks, in page order
+  dashboard-embed.html           #   Code Block that iframes the dashboard
 test/model.test.js               # node --test: IMPLAN ratios reproduce the July run
 ```
 
 ## Client (Squarespace header injection)
 
-`squarespace-header-injection.html` is the canonical copy of the tracker
+`squarespace/header-injection.html` is the canonical copy of the tracker
 page's header code injection — edit it here, then paste the whole file into
 Squarespace (Page Settings → Advanced → Page Header Code Injection). On page
 load it paints instantly from the last good response cached in
@@ -175,7 +176,7 @@ timeout, and re-renders when fresh data arrives; a failed fetch leaves the
 last known numbers ticking. The page's text block must contain
 `<span id="gl-last-updated">…</span>` — the script writes
 `last_updated_display` into it. It also fills in the impact cards from
-`squarespace-impacts-block.html` (`#gl-household-ticker`, `#gl-gdp-ticker`,
+`squarespace/block-4-impacts.html` (`#gl-household-ticker`, `#gl-gdp-ticker`,
 `#gl-jobs-pace`) when they are on the page.
 
 ## Dashboard (pilot)
@@ -187,7 +188,7 @@ It reads `tracker.json` (live ticker, KPIs, scenario slider, pipeline status)
 and `history.json` (daily chart, selected-day detail, recent-days table); if
 `history.json` is missing it shows everything except the daily views.
 
-To put it on a Squarespace page, paste `squarespace-dashboard-embed.html`
+To put it on a Squarespace page, paste `squarespace/dashboard-embed.html`
 into a Code Block. The dashboard posts its height to the parent page
 (`gl-dashboard-height`) and the snippet resizes the iframe to fit, so the
 theme's CSS never touches it and changes ship by pushing to `main`, with
