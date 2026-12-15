@@ -16,6 +16,10 @@ expenditures of **$435,467 million**.
 **Damages formula:** implied annual incremental spending
 = `435,467M × (Brent / 58 − 1)`.
 
+The baseline stays fixed after 2026: days in 2027 are measured against the
+same 2026 pre-war forecast (decision, Dec 2026). Switching 2027 days to the
+February 2026 STEO's own 2027 forecast was considered and deferred.
+
 The running tab integrates this over calendar time starting **2026-02-27**:
 
 1. Fetch EIA **daily** Europe Brent spot (series `RBRTE`) from 2026-02-27
