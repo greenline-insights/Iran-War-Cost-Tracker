@@ -13,6 +13,7 @@ paste.
 | `block-2-oil-price.html` | Code Block in "Economic Costs to Date", above the Running Tab | `gl-oil-price-increase` |
 | `block-3-running-tab.html` | Code Block right below block 2 | `gl-ticker` |
 | `block-4-impacts.html` | Code Block in the impacts section (formerly "Projected Losses through 2026") | `gl-household-ticker`, `gl-gdp-ticker`, `gl-jobs-pace` |
+| `text-methodology-impacts.md` | Methodology **text** block: replaces its "Projected Losses through 2026" subsection | — |
 | `dashboard-embed.html` | Code Block on any page that should show the pilot dashboard | `gl-dashboard` |
 
 Rules:
