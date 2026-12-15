@@ -1,6 +1,6 @@
 {
   "methodology_version": "2.0-daily",
-  "generated_at": "2026-12-10T00:04:01.542Z",
+  "generated_at": "2026-12-15T15:46:43.943Z",
   "last_price_date": "2026-12-08",
   "latest_price_usd_bbl": "101.36",
   "pct_above_baseline": "74.76",
@@ -8,5 +8,7 @@
   "anchor_total_usd": "259883085279.17",
   "rate_per_second_usd": "10323.09",
   "household_factor": "0.00000000545075500193309",
-  "last_updated_display": "December 8th, 2026"
+  "last_updated_display": "December 8th, 2026",
+  "gdp_factor": "0.755399641285",
+  "jobs_at_current_pace": "1799045"
 }
