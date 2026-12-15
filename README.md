@@ -153,7 +153,7 @@ no client-side DST logic.
 ## Repo layout
 
 ```
-build.js                         # Node 20+ script, native fetch, no npm deps
+build.js                         # Node 20+ script (CI runs Node 24), native fetch, no npm deps
 .github/workflows/update.yml     # daily cron + manual dispatch
 docs/tracker.json                # build output: live ticker inputs
 docs/history.json                # build output: daily series for the dashboard
